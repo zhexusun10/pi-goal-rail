@@ -1,0 +1,41 @@
+{
+  "name": "pi-goal-recheck",
+  "version": "0.1.0",
+  "description": "A /goal command for Pi that continues unfinished tasks and asks the model to recheck requirements before finishing.",
+  "type": "module",
+  "author": "zhexusun10",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhexusun10/pi-goal-recheck.git"
+  },
+  "homepage": "https://github.com/zhexusun10/pi-goal-recheck#readme",
+  "bugs": {
+    "url": "https://github.com/zhexusun10/pi-goal-recheck/issues"
+  },
+  "keywords": ["pi-package", "pi-extension", "pi-coding-agent", "goal", "recheck", "openjiuwen"],
+  "files": ["extensions/", "lib/", "README.md", "LICENSES/"],
+  "publishConfig": {
+    "access": "public"
+  },
+  "pi": {
+    "extensions": ["./extensions/index.ts"]
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-ai": "1.10.0",
+    "@earendil-works/pi-coding-agent": "1.10.0",
+    "@types/node": "22.19.19",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "prepublishOnly": "npm run check && npm test"
+  }
+}
