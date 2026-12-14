@@ -1,6 +1,6 @@
 {
   "name": "pi-goal-rail",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A /goal command for Pi that continues unfinished tasks and asks the model to recheck requirements before finishing.",
   "type": "module",
   "author": "zhexusun10",
@@ -13,7 +13,7 @@
     "url": "https://github.com/zhexusun10/pi-goal-rail/issues"
   },
   "keywords": ["pi-package", "pi-extension", "pi-coding-agent", "goal", "recheck", "openjiuwen"],
-  "files": ["extensions/", "lib/", "README.md", "LICENSES/"],
+  "files": ["extensions/", "lib/", "README.md", "docs/README.zh-CN.md", "LICENSES/"],
   "publishConfig": {
     "access": "public"
   },
