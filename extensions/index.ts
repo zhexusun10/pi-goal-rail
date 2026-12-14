@@ -5,7 +5,7 @@ import type {
 } from "@earendil-works/pi-coding-agent";
 import { COMPLETION_SIGNAL, CompletionLoop, FOLLOW_UP, type Limits } from "../lib/completion.ts";
 
-const EXTENSION_ID = "pi-goal-recheck";
+const EXTENSION_ID = "pi-goal-rail";
 const SIGNAL_TYPE = `${EXTENSION_ID}-signal`;
 const SIGNAL_BLOCK = `<completion_signal>\n${COMPLETION_SIGNAL}\n</completion_signal>`;
 
@@ -20,7 +20,7 @@ function withSignal(user: UserMessage, signal: string): UserMessage {
   return { ...user, content };
 }
 
-export default function piGoalRecheck(pi: ExtensionAPI): void {
+export default function piGoalRail(pi: ExtensionAPI): void {
   // sendUserMessage returns void. Scope the launch to its async call chain so a
   // rejected or intercepted prompt cannot arm the next ordinary user message.
   const launch = new AsyncLocalStorage<{ limits?: Limits }>();

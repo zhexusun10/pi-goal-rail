@@ -19,7 +19,7 @@ const root = resolve(import.meta.dirname, "..");
 
 // Load the actual package through Pi, with a local scripted provider and no user settings.
 async function setup(t: TestContext, extensionFactories: InlineExtension[] = []) {
-  const cwd = mkdtempSync(join(tmpdir(), "pi-goal-recheck-test-"));
+  const cwd = mkdtempSync(join(tmpdir(), "pi-goal-rail-test-"));
   const agentDir = join(cwd, "agent");
   const settingsManager = SettingsManager.inMemory({ retry: { enabled: false } });
   const resourceLoader = new DefaultResourceLoader({
@@ -59,7 +59,7 @@ async function setup(t: TestContext, extensionFactories: InlineExtension[] = [])
       ...session.extensionRunner.getUIContext(),
       editor: async () => editor.shift(),
       notify: text => { notifications.push(text); },
-      setStatus: (key, status) => { if (key === "pi-goal-recheck") statuses.push(status); },
+      setStatus: (key, status) => { if (key === "pi-goal-rail") statuses.push(status); },
     },
     onError: error => { errors.push(error.error); },
   });

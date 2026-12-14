@@ -1,4 +1,4 @@
-# pi-goal-recheck
+# pi-goal-rail
 
 **本插件参考论文 [《Finding the Right Fit: Model-Harness Interactions across Agent Tasks》](https://arxiv.org/abs/2610.00917)**，将论文实验中 openJiuwen 适配器的 [ConfirmedCompletionRail](https://github.com/liyix/finding-the-right-fit/blob/0cd55e1fb3b50fc9e722cb37c8fec234dec073ad/integrations/openjiuwen_agent.py#L514) 移植为 Pi TUI 的 `/goal` 命令。
 
@@ -24,12 +24,12 @@
 从 GitHub 安装：
 
 ```sh
-pi install git:github.com/zhexusun10/pi-goal-recheck
+pi install git:github.com/zhexusun10/pi-goal-rail
 ```
 
-npm 发布后也可以用 `pi install npm:pi-goal-recheck`。从源码试用时，在项目根目录执行 `pi -e .` 即可。
+npm 发布后也可以用 `pi install npm:pi-goal-rail`。从源码试用时，在项目根目录执行 `pi -e .` 即可。
 
-安装后重启 Pi 或输入 `/reload`。包名是 `pi-goal-recheck`，命令仍是 `/goal`。如果已安装其他提供 `/goal` 的插件，请只启用其中一个。
+安装后重启 Pi 或输入 `/reload`。包名是 `pi-goal-rail`，命令仍是 `/goal`。如果已安装其他提供 `/goal` 的插件，请只启用其中一个。
 
 已在 Pi 1.10.0 和 Node.js 24 上验证。运行插件无需 `npm install`、Python、openJiuwen 服务或额外的 API Key。
 
