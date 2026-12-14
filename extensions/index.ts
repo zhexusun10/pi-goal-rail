@@ -37,11 +37,11 @@ export default function piGoalRail(pi: ExtensionAPI): void {
   async function start(args: string, ctx: ExtensionContext): Promise<void> {
     let task = args.trim();
     if (!task && ctx.mode === "tui" && ctx.isIdle()) {
-      task = (await ctx.ui.editor("Goal：输入任务"))?.trim() ?? "";
+      task = (await ctx.ui.editor("Enter a goal"))?.trim() ?? "";
     }
     if (!ctx.isIdle() || ctx.hasPendingMessages()) {
       if (ctx.mode === "tui" && task) ctx.ui.setEditorText(`/goal ${task}`);
-      ctx.ui.notify("Pi 正忙，请等待当前任务结束或按 Esc 中断后再启动 Goal。", "warning");
+      ctx.ui.notify("Pi is busy. Wait for the current task to finish or press Esc to cancel it.", "warning");
       return;
     }
     if (!task) return;
@@ -49,21 +49,24 @@ export default function piGoalRail(pi: ExtensionAPI): void {
     const maxRounds = Number(pi.getFlag("goal-max-rounds"));
     const timeoutSeconds = Number(pi.getFlag("goal-timeout"));
     if (!Number.isSafeInteger(maxRounds) || maxRounds < 2 || !Number.isFinite(timeoutSeconds) || timeoutSeconds < 0) {
-      ctx.ui.notify("--goal-max-rounds 必须是至少 2 的整数，--goal-timeout 必须是非负秒数（0 表示不限时）。", "error");
+      ctx.ui.notify(
+        "--goal-max-rounds must be an integer of at least 2. --goal-timeout must be non-negative (0 = unlimited).",
+        "error",
+      );
       return;
     }
     launch.run({ limits: { maxRounds, timeoutSeconds } }, () => pi.sendUserMessage(task));
   }
 
   pi.registerCommand("goal", {
-    description: "执行任务并复查，直到连续两次确认完成：/goal <任务>",
+    description: "Run a task and recheck it before finishing",
     handler: async (args, ctx) => {
       // Pi dispatches slash commands immediately even for Alt+Enter. Wait for
       // an ordinary run to finish so its answer never counts toward this goal.
       if (ctx.mode === "tui" && ctx.signal && !active && !queued && args.trim()) {
         const job = { failed: false };
         queued = job;
-        ctx.ui.notify("Goal 已排队，当前回复结束后开始。按 Esc 可取消。", "info");
+        ctx.ui.notify("Goal queued until Pi is idle. Esc cancels both the current run and the queued goal.", "info");
         try {
           await ctx.waitForIdle();
           if (queued !== job || job.failed) return;
@@ -84,7 +87,7 @@ export default function piGoalRail(pi: ExtensionAPI): void {
 
   function showProgress(ctx: ExtensionContext, loop: CompletionLoop): void {
     if (ctx.mode === "tui") {
-      ctx.ui.setStatus(EXTENSION_ID, `Goal ${loop.round}/${loop.limits.maxRounds} · 确认 ${loop.confirmations}/2`);
+      ctx.ui.setStatus(EXTENSION_ID, `Goal ${loop.round}/${loop.limits.maxRounds} · Confirmations ${loop.confirmations}/2`);
     }
   }
 
@@ -189,17 +192,17 @@ export default function piGoalRail(pi: ExtensionAPI): void {
 
     clear(ctx);
     if (decision === "confirmed") {
-      ctx.ui.notify(`Goal 已连续两次确认完成，共 ${loop.round} 轮。`, "info");
+      ctx.ui.notify(`Goal confirmed twice in ${loop.round} rounds.`, "info");
     } else {
-      const reason = decision === "limit" ? `达到 ${loop.round} 轮上限` : `已用完 ${loop.limits.timeoutSeconds} 秒预算`;
-      ctx.ui.notify(`Goal ${reason}，未获得两次完成确认。`, "warning");
+      const limit = decision === "limit" ? `${loop.round}-round limit` : `${loop.limits.timeoutSeconds}s time limit`;
+      ctx.ui.notify(`Goal stopped at the ${limit} without two confirmations.`, "warning");
     }
   }
 
   pi.on("agent_settled", (event, ctx) => {
     if (queued && (event.aborted || queued.failed)) {
       queued = undefined;
-      ctx.ui.notify("当前任务已中断或出错，已取消排队的 Goal。", "warning");
+      ctx.ui.notify("Queued goal cancelled: the current run was interrupted or failed.", "warning");
     }
     clear(ctx);
   });

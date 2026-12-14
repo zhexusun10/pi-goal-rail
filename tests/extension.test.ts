@@ -42,6 +42,7 @@ async function setup(t: TestContext, extensionFactories: InlineExtension[] = [])
   const statuses: (string | undefined)[] = [];
   const errors: string[] = [];
   const editor: string[] = [];
+  const editorTitles: string[] = [];
   t.after(() => {
     session.dispose();
     rmSync(cwd, { recursive: true, force: true });
@@ -57,7 +58,7 @@ async function setup(t: TestContext, extensionFactories: InlineExtension[] = [])
     },
     uiContext: {
       ...session.extensionRunner.getUIContext(),
-      editor: async () => editor.shift(),
+      editor: async title => { editorTitles.push(title); return editor.shift(); },
       notify: text => { notifications.push(text); },
       setStatus: (key, status) => { if (key === "pi-goal-rail") statuses.push(status); },
     },
@@ -86,12 +87,23 @@ async function setup(t: TestContext, extensionFactories: InlineExtension[] = [])
     assert.equal(faux.state.callCount - before, responses.length);
     return requests;
   }
-  return { session, run, faux, statuses, notifications, editor };
+  return { session, run, faux, statuses, notifications, editor, editorTitles };
 }
 
 function userTexts(messages: Message[]) {
   return messages.filter(message => message.role === "user").map(message => contentText(message.content));
 }
+
+test("the command menu, editor and validation errors use English", async t => {
+  const { session, editorTitles, notifications, faux } = await setup(t);
+  assert.equal(session.extensionRunner.getCommand("goal")?.description, "Run a task and recheck it before finishing");
+  await session.prompt("/goal");
+  assert.deepEqual(editorTitles, ["Enter a goal"]);
+  session.extensionRunner.setFlagValue("goal-max-rounds", "1");
+  await session.prompt("/goal check settings");
+  assert.match(notifications[0]!, /--goal-max-rounds must be an integer of at least 2/);
+  assert.equal(faux.state.callCount, 0);
+});
 
 test("a first-message goal sets the system rule once; tool calls and thinking do not count", async t => {
   const { run, statuses, notifications, session } = await setup(t);
@@ -115,8 +127,10 @@ test("a first-message goal sets the system rule once; tool calls and thinking do
   assert.ok(attachments.every(message => !message.display));
   assert.ok(requests.every(messages => !userTexts(messages).some(text => text.includes("/goal"))));
   assert.equal(session.messages.filter(message => message.role === "user").length, 1);
-  assert.deepEqual(statuses, ["Goal 1/6 · 确认 0/2", "Goal 2/6 · 确认 0/2", "Goal 3/6 · 确认 1/2", undefined]);
-  assert.match(notifications.at(-1)!, /连续两次确认/);
+  assert.deepEqual(statuses, [
+    "Goal 1/6 · Confirmations 0/2", "Goal 2/6 · Confirmations 0/2", "Goal 3/6 · Confirmations 1/2", undefined,
+  ]);
+  assert.equal(notifications.at(-1), "Goal confirmed twice in 3 rounds.");
 
   const [normal] = await run(task, [answer("OK")]);
   assert.ok(normal);
@@ -179,8 +193,8 @@ test("TUI follow-up waits for ordinary streaming to finish before starting a goa
   assert.deepEqual(userTexts(ordinary!), ["先分析"]);
   assert.deepEqual(userTexts(goal!), ["先分析", signal + "现在修复"]);
   assert.deepEqual(userTexts(review!), ["先分析", signal + "现在修复", FOLLOW_UP.review]);
-  assert.deepEqual(statuses, ["Goal 1/6 · 确认 0/2", "Goal 2/6 · 确认 1/2", undefined]);
-  assert.match(notifications[0]!, /排队/);
+  assert.deepEqual(statuses, ["Goal 1/6 · Confirmations 0/2", "Goal 2/6 · Confirmations 1/2", undefined]);
+  assert.match(notifications[0]!, /Goal queued/);
 });
 
 test("aborting an ordinary run cancels a queued goal", async t => {
@@ -193,7 +207,7 @@ test("aborting an ordinary run cancels a queued goal", async t => {
   const [normal] = await run("普通问题", [answer("OK")]);
   assert.deepEqual(userTexts(normal!), ["先分析", "普通问题"]);
   assert.deepEqual(statuses, []);
-  assert.match(notifications.at(-1)!, /取消排队/);
+  assert.match(notifications.at(-1)!, /Queued goal cancelled/);
 });
 
 test("bare command opens the editor; cancel is inert, slash-prefixed tasks stay literal", async t => {
@@ -209,9 +223,9 @@ test("the default budget stops after six outer rounds including the initial task
   const { run, notifications, statuses, session } = await setup(t);
   assert.equal(session.extensionRunner.getFlagValues().get("goal-timeout"), "0");
   await run("/goal keep working", Array.from({ length: 6 }, () => answer("Still working")));
-  assert.equal(statuses.at(-2), "Goal 6/6 · 确认 0/2");
+  assert.equal(statuses.at(-2), "Goal 6/6 · Confirmations 0/2");
   assert.equal(statuses.at(-1), undefined);
-  assert.match(notifications.at(-1)!, /6 轮上限/);
+  assert.match(notifications.at(-1)!, /6-round limit/);
 });
 
 test("pasted newline, busy command and round limit do not leak input or trigger extra calls", async t => {
@@ -222,8 +236,8 @@ test("pasted newline, busy command and round limit do not leak input or trigger 
     return answer("incomplete");
   }, answer(tag)]);
   assert.deepEqual(userTexts(requests[1]!), ["第一行\n第二行", FOLLOW_UP.continue]);
-  assert.match(notifications[0]!, /正忙/);
-  assert.match(notifications[1]!, /2 轮上限/);
+  assert.match(notifications[0]!, /Pi is busy/);
+  assert.match(notifications[1]!, /2-round limit/);
 });
 
 test("errors and aborts stop the loop; the next message is ordinary", async t => {
@@ -233,7 +247,7 @@ test("errors and aborts stop the loop; the next message is ordinary", async t =>
   const [normal] = await run("hello", [answer("hello")]);
   assert.equal(getCurrentSystemPrompt(normal!), getCurrentSystemPrompt(first!));
   assert.equal(userTexts(normal!).at(-1), "hello");
-  assert.deepEqual(statuses, ["Goal 1/6 · 确认 0/2", undefined, "Goal 1/6 · 确认 0/2", undefined]);
+  assert.deepEqual(statuses, ["Goal 1/6 · Confirmations 0/2", undefined, "Goal 1/6 · Confirmations 0/2", undefined]);
 });
 
 test("a user abort before settlement prevents even the first review and cleans up the boundary", async t => {

@@ -21,16 +21,16 @@
 
 ## 安装
 
-从 GitHub 安装：
-
-```sh
-pi install git:github.com/zhexusun10/pi-goal-rail
-```
-
-npm 发布后也可以这样安装：
+从 npm 安装：
 
 ```sh
 pi install npm:pi-goal-rail
+```
+
+或者从 GitHub 安装：
+
+```sh
+pi install git:github.com/zhexusun10/pi-goal-rail
 ```
 
 重启 Pi 或输入 `/reload`。如果其他插件也注册了 `/goal`，请只启用其中一个。从源码试用时，在项目根目录执行 `pi -e .` 即可，无需安装。
@@ -41,7 +41,7 @@ pi install npm:pi-goal-rail
 
 - 输入 `/goal <任务>` 直接开始，也可以单独输入 `/goal` 打开多行编辑器。取消或提交空内容不会发送消息。
 - 可以先讨论问题，再用 `/goal` 执行。普通回复还在生成时，提交 `/goal <任务>`（包括用 **Alt+Enter** 提交）会等 Pi 空闲后再启动。新目标不会覆盖正在执行或排队的目标。
-- 状态栏中的 `Goal 3/6 · 确认 1/2` 表示正在执行第 3 轮，已收到一次有效的完成声明。
+- 状态栏中的 `Goal 3/6 · Confirmations 1/2` 表示正在执行第 3 轮，已收到一次有效的完成声明。
 - 按 **Esc** 中断。当前回复中断或最终出错时，排队的目标也会取消。普通消息和恢复会话不会重新启动旧目标。
 
 ## 什么时候停止？

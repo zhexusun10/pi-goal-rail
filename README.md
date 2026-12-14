@@ -21,16 +21,16 @@ The same model does both passes in the same session. It can use the existing dif
 
 ## Install
 
-From GitHub:
-
-```sh
-pi install git:github.com/zhexusun10/pi-goal-rail
-```
-
-From npm, once published:
+From npm:
 
 ```sh
 pi install npm:pi-goal-rail
+```
+
+Or from GitHub:
+
+```sh
+pi install git:github.com/zhexusun10/pi-goal-rail
 ```
 
 Restart Pi or run `/reload`. If another extension also registers `/goal`, enable only one of them. To try a local checkout without installing it, run `pi -e .` from the project root.
@@ -41,7 +41,7 @@ Tested with Pi 1.10.0 and Node.js 24. The extension uses your current model and 
 
 - Type `/goal <task>` or enter `/goal` alone to open a multiline editor. Cancelling or submitting an empty editor sends nothing.
 - You can discuss a problem first and start a goal later. If Pi is still answering a normal prompt, submitting `/goal <task>` (including with **Alt+Enter**) queues it until Pi is idle. A new goal won't replace a running or queued goal.
-- `Goal 3/6 · 确认 1/2` means round 3 of 6, with one of two confirmations received.
+- `Goal 3/6 · Confirmations 1/2` means round 3 of 6, with one of two confirmations received.
 - Press **Esc** to interrupt. If the current run is cancelled or ends in an error, a queued goal is cancelled too. Ordinary prompts and resumed sessions don't restart the loop.
 
 ## How the loop stops
